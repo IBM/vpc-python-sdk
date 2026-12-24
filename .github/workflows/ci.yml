@@ -35,9 +35,6 @@ jobs:
         sudo apt-get update
         sudo apt-get install pandoc
         pip install pypandoc
-    - name: Install npm
-      run: |
-        sudo npm install -g npm@latest || sudo npm install -g npm@9
     - name: Install dependencies
       run: pip install 'tox<4' tox-gh-actions
     - name: Run tests
@@ -45,15 +42,17 @@ jobs:
         PYTHON_VERSION: ${{ matrix.python-version }}
       run: tox
 
+    - name: Set up Node.js
+      if: github.ref == 'refs/heads/master' && matrix.python-version == '3.10'
+      uses: actions/setup-node@v4
+      with:
+        node-version: '26'
+
     - name: Install release dependencies
       if: github.ref == 'refs/heads/master' && matrix.python-version == '3.10'
       run: |
         pip install bump-my-version build twine
-        sudo npm install -g semantic-release \
-          @semantic-release/changelog \
-          @semantic-release/exec \
-          @semantic-release/git \
-          @semantic-release/github
+        npm ci
 
     - name: Configure Git User
       if: github.ref == 'refs/heads/master' && matrix.python-version == '3.10'
@@ -67,9 +66,8 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         GH_TOKEN: ${{ secrets.GH_TOKEN }}
       run: |
-        npx semantic-release
-        # If semantic-release was successful, build and publish to PyPI
-        if [ $? -eq 0 ]; then
+        npm run release
+        if git describe --exact-match --tags HEAD >/dev/null 2>&1; then
           python -m build
-          python -m twine upload dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
+          python -m twine upload --skip-existing dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
         fi
