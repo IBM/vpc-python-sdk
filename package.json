@@ -1,12 +1,21 @@
 {
-  "dependencies": {
-    "semantic-release": "^25.0.9",
-    "@semantic-release/changelog": "^6.0.3",
-    "@semantic-release/exec": "^6.0.3",
-    "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^10.0.3"
+  "name": "vpc-python-sdk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "release": "node release.js"
   },
-  "overrides": {
-    "npm": "12.2.1"
+  "engines": {
+    "node": ">=26.13"
+  },
+  "dependencies": {
+    "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/commit-analyzer": "^14.0.0",
+    "@semantic-release/core": "^1.0.0",
+    "@semantic-release/exec": "^8.0.1",
+    "@semantic-release/git": "^12.0.0",
+    "@semantic-release/github": "^13.0.2",
+    "@semantic-release/release-notes-generator": "^15.0.1"
   }
 }
